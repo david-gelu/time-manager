@@ -135,137 +135,135 @@ export default function CalendarPage() {
   const currentMonthDisplay = `${months[viewMonth.getMonth()]} ${viewMonth.getFullYear()}`;
 
   return (
-    <div>
-      <div className="mx-auto flex flex-col gap-6">
-        <Card className="shadow-lg">
-          <CardHeader className="rounded-t-lg">
-            <CardTitle className="flex items-center gap-2 ">
-              <CalendarIcon className="w-4 h-4" />
-              Calendar per week
-            </CardTitle>
-            <CardDescription>
-              Search for a date to see what week of the year it is
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="flex gap-3 relative">
-              <div className="flex-1">
-                <Tooltip>
-                  <TooltipTrigger>
-                    <Calendar
-                      value={parseDate(inputValue)}
-                      onChange={(val) => {
-                        if (val instanceof Date) {
-                          const ds = formatDate(val);
-                          setInputValue(ds);
-                          setSelectedDate(ds);
-                          setViewMonth(val);
-                          setShowCalendarPopup(false);
-                        }
-                      }}
-                      showTime={false}
-                      selectionMode="single"
-                      inline
-                      showWeek
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    Select date from calendar
-                  </TooltipContent>
-                </Tooltip>
-              </div>
+    <div className="w-[65%] p-4 flex flex-col gap-4 max-h-[80dvh] overflow-y-auto">
+      <Card className="shadow-lg">
+        <CardHeader className="rounded-t-lg">
+          <CardTitle className="flex items-center gap-2 ">
+            <CalendarIcon className="w-4 h-4" />
+            Calendar per week
+          </CardTitle>
+          <CardDescription>
+            Search for a date to see what week of the year it is
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="pt-2">
+          <div className="flex gap-3 relative">
+            <div className="flex-1">
               <Tooltip>
                 <TooltipTrigger>
-                  <Button onClick={goToToday} variant="outline" size="sm"> <CalendarDays className="w-3/4 h-3/4" /></Button>
-                </TooltipTrigger>
-                <TooltipContent side="top">
-                  Today
-                </TooltipContent>
-              </Tooltip>
-            </div>
-
-            {selectedDate && (
-              <div className="space-y-4 rounded">
-                <p className="font-semibold"> Selected date: {formatDisplay(parseDate(selectedDate))} </p>
-                <p className="mt-2">
-                  Week {selectedWeek} of {parseDate(selectedDate).getFullYear()}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-lg">
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <Tooltip>
-                <TooltipTrigger>
-                  <Button variant="outline" size="sm" onClick={goToPreviousMonth}><ArrowBigLeftDash className="w-3/4 h-3/4" /></Button>
-                </TooltipTrigger>
-                <TooltipContent side="top">
-                  Previous month
-                </TooltipContent>
-              </Tooltip>
-              <CardTitle className="text-center">
-                {currentMonthDisplay}
-              </CardTitle>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Button variant="outline" size="sm" onClick={goToNextMonth}><ArrowBigRightDash className="w-3/4 h-3/4" /></Button>
-                </TooltipTrigger>
-                <TooltipContent side="top">
-                  Previous month
-                </TooltipContent>
-              </Tooltip>
-            </div>
-
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-2">
-              <div className="grid grid-cols-8 gap-1 font-semibold text-center text-xs">
-                <div className="py-2">Week</div>
-                <div className="py-2">Mon</div>
-                <div className="py-2">Tue</div>
-                <div className="py-2">Wed</div>
-                <div className="py-2">Thu</div>
-                <div className="py-2">Fri</div>
-                <div className="py-2">Sat</div>
-                <div className="py-2">Sun</div>
-              </div>
-
-              {weeks.map((week, weekIdx) => (
-                <div key={weekIdx} className="grid grid-cols-8 gap-1">
-                  <div className="flex items-center justify-center text-secondary-foreground shadow-lg font-bold rounded-lg text-xs p-1">
-                    W {week.weekNumber} <ChevronRight className="w-3 h-3" />
-                  </div>
-                  {week.days.map((day, dayIdx) => (
-                    <Button
-                      key={dayIdx}
-                      onClick={() => {
-                        const dateStr = formatDate(day.date);
-                        setSelectedDate(dateStr);
-                        setInputValue(dateStr);
-                      }}
-                      variant={
-                        day.isCurrentMonth && !day.isToday && !day.isSelected ?
-                          "outline" :
-                          day.isToday && !day.isSelected ?
-                            "link" :
-                            day.isSelected ?
-                              "default" :
-                              "ghost"
+                  <Calendar
+                    value={parseDate(inputValue)}
+                    onChange={(val) => {
+                      if (val instanceof Date) {
+                        const ds = formatDate(val);
+                        setInputValue(ds);
+                        setSelectedDate(ds);
+                        setViewMonth(val);
+                        setShowCalendarPopup(false);
                       }
-                      className={`rounded-lg text-center transition-all duration-200 font-medium hover:cursor-pointer${day.isToday && !day.isSelected ? ' border border-primary' : ''}`}
-                    >
-                      <div>{day.date.getDate()}</div>
-                    </Button>
-                  ))}
-                </div>
-              ))}
+                    }}
+                    showTime={false}
+                    selectionMode="single"
+                    inline
+                    showWeek
+                  />
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                  Select date from calendar
+                </TooltipContent>
+              </Tooltip>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+            <Tooltip>
+              <TooltipTrigger>
+                <Button aria-label="Go to today" onClick={goToToday} variant="outline" size="sm"> <CalendarDays className="w-3/4 h-3/4" /></Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                Today
+              </TooltipContent>
+            </Tooltip>
+          </div>
+
+          {selectedDate && (
+            <div className="space-y-4 rounded">
+              <p className="font-semibold"> Selected date: {formatDisplay(parseDate(selectedDate))} </p>
+              <p className="mt-2">
+                Week {selectedWeek} of {parseDate(selectedDate).getFullYear()}
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-lg">
+        <CardHeader>
+          <div className="flex items-center justify-between gap-2">
+            <Tooltip>
+              <TooltipTrigger>
+                <Button aria-label="Previous month" variant="outline" size="sm" onClick={goToPreviousMonth}><ArrowBigLeftDash className="w-3/4 h-3/4" /></Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                Previous month
+              </TooltipContent>
+            </Tooltip>
+            <CardTitle className="text-center">
+              {currentMonthDisplay}
+            </CardTitle>
+            <Tooltip>
+              <TooltipTrigger>
+                <Button aria-label="Next month" variant="outline" size="sm" onClick={goToNextMonth}><ArrowBigRightDash className="w-3/4 h-3/4" /></Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                Next month
+              </TooltipContent>
+            </Tooltip>
+          </div>
+
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-8 gap-1 font-semibold text-center text-xs">
+              <div className="py-2">Week</div>
+              <div className="py-2">Mon</div>
+              <div className="py-2">Tue</div>
+              <div className="py-2">Wed</div>
+              <div className="py-2">Thu</div>
+              <div className="py-2">Fri</div>
+              <div className="py-2">Sat</div>
+              <div className="py-2">Sun</div>
+            </div>
+
+            {weeks.map((week, weekIdx) => (
+              <div key={weekIdx} className="grid grid-cols-8 gap-1">
+                <div className="flex items-center justify-center text-secondary-foreground shadow-lg font-bold rounded-lg text-xs p-1">
+                  W {week.weekNumber} <ChevronRight className="w-3 h-3" />
+                </div>
+                {week.days.map((day, dayIdx) => (
+                  <Button
+                    key={dayIdx}
+                    onClick={() => {
+                      const dateStr = formatDate(day.date);
+                      setSelectedDate(dateStr);
+                      setInputValue(dateStr);
+                    }}
+                    variant={
+                      day.isCurrentMonth && !day.isToday && !day.isSelected ?
+                        "outline" :
+                        day.isToday && !day.isSelected ?
+                          "link" :
+                          day.isSelected ?
+                            "default" :
+                            "ghost"
+                    }
+                    className={`rounded-lg text-center transition-all duration-200 font-medium hover:cursor-pointer${day.isToday && !day.isSelected ? ' border border-primary' : ''}`}
+                  >
+                    <div>{day.date.getDate()}</div>
+                  </Button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

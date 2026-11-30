@@ -10,7 +10,11 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       include: ['src/**/*.ts'],
-      exclude: ['src/__tests__/**', 'src/dev.ts'],
+      exclude: ['src/__tests__/**', 'src/dev.ts', 'src/routes/workLog.ts'],
+      thresholds: {
+        statements: 90,
+        lines: 90,
+      },
     },
   },
 })

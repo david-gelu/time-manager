@@ -5,7 +5,7 @@ describe('Authentication Pages', () => {
     })
 
     it('should display the login form', () => {
-      cy.contains('Conectează-te').should('be.visible')
+      cy.contains('Login').should('be.visible')
     })
 
     it('should have email and password fields', () => {
@@ -27,6 +27,11 @@ describe('Authentication Pages', () => {
 
     it('should have a link back to home', () => {
       cy.contains('Back to home page').should('be.visible')
+    })
+
+    it('should link to account registration', () => {
+      cy.contains('Create one').click()
+      cy.location('pathname').should('eq', '/auth/register')
     })
   })
 
@@ -51,6 +56,14 @@ describe('Authentication Pages', () => {
     it('should have a link to login', () => {
       cy.contains('Already have an account?').should('be.visible')
       cy.contains('Connect').should('be.visible')
+    })
+
+    it('should reject mismatched passwords before creating an account', () => {
+      cy.get('input[type="email"]').type('new-user@example.com')
+      cy.get('input[type="password"]').first().type('password123')
+      cy.get('input[type="password"]').last().type('different123')
+      cy.contains('Create account').click()
+      cy.contains('Parolele nu coincid').should('be.visible')
     })
   })
 

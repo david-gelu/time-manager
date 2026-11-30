@@ -7,7 +7,7 @@ export function ErrorBoundary() {
   if (isRouteErrorResponse(error)) {
     if (error.status === 404) {
       return (
-        <div className="flex flex-col items-center justify-center min-h-[60vh] p-4 text-center">
+        <div className="flex flex-col items-center justify-center min-h-[48dvh] p-4 text-center">
           <h1 className="text-4xl font-bold mb-4">404 - Pagină negăsită</h1>
           <p className="text-muted-foreground mb-6">
             Ne pare rău, pagina pe care o căutați nu există.
@@ -20,7 +20,7 @@ export function ErrorBoundary() {
     }
 
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] p-4 text-center">
+      <div className="flex flex-col items-center justify-center min-h-[48dvh] p-4 text-center">
         <h1 className="text-4xl font-bold mb-4">{error.status}</h1>
         <p className="text-muted-foreground mb-6">{error.statusText}</p>
         <Button asChild>
@@ -31,7 +31,7 @@ export function ErrorBoundary() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] p-4 text-center">
+    <div className="flex flex-col items-center justify-center min-h-[48dvh] p-4 text-center">
       <h1 className="text-4xl font-bold mb-4">Oops!</h1>
       <p className="text-muted-foreground mb-6">
         A apărut o eroare neașteptată.

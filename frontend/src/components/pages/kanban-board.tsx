@@ -60,7 +60,7 @@ export default function KanbanBoard() {
       >
         <ResizablePanelGroup
           direction="horizontal"
-          className="min-h-[15rem] max-h-[90dvh] rounded-lg border"
+          className="min-h-[15rem] max-h-[75dvh] rounded-lg border"
         >
           <ResizablePanel defaultSize={33.34}>
             <div className="bg-card flex flex-col gap-1 h-full p-2 pt-0 overflow-y-auto">

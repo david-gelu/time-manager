@@ -314,7 +314,7 @@ export default function AddSubTask({ open: openModal, onOpenChange, task }: AddS
                     </div>
                   </AccordionTrigger>
                   <div className="w-full flex justify-end pe-4">
-                    <Button variant="outline" onClick={addChecklistItem} className="w-full mt-2 ml-auto w-auto"> + Add checklist item </Button>
+                    <Button type="button" variant="outline" onClick={addChecklistItem} className="w-full mt-2 ml-auto w-auto"> + Add checklist item </Button>
                   </div>
                   <AccordionContent className="p-2 max-h-[20dvh] overflow-y-auto">
                     <div className="flex flex-col gap-3 pt-2">

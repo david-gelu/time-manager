@@ -4,7 +4,7 @@ describe('Time Zone Converter Page', () => {
   })
 
   it('should display the main title', () => {
-    cy.contains('Time Zone Converter').should('be.visible')
+    cy.contains('Time in Romania for the selected timezone').should('be.visible')
   })
 
   it('should display the Romania time converter card', () => {
@@ -12,7 +12,7 @@ describe('Time Zone Converter Page', () => {
   })
 
   it('should display the date and time in other time zones section', () => {
-    cy.contains('Date and Time in Other Time Zones').should('be.visible')
+    cy.contains('Date and Time in Other Time Zones (Based on Romania)').should('be.visible')
   })
 
   it('should show default selected time zones', () => {

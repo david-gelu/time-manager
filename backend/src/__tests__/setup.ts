@@ -67,6 +67,9 @@ vi.mock('mongoose', () => {
       Types: {
         ObjectId: vi.fn(() => 'mock-object-id'),
       },
+      isValidObjectId: vi.fn((value: unknown) =>
+        typeof value === 'string' && /^[a-f\d]{24}$/i.test(value)
+      ),
     },
     connect: vi.fn().mockResolvedValue(true),
     Schema: mockSchema,
@@ -74,6 +77,9 @@ vi.mock('mongoose', () => {
     Types: {
       ObjectId: vi.fn(() => 'mock-object-id'),
     },
+    isValidObjectId: vi.fn((value: unknown) =>
+      typeof value === 'string' && /^[a-f\d]{24}$/i.test(value)
+    ),
     connection: {
       readyState: 1,
     },

@@ -218,8 +218,8 @@ export default function TableComponent() {
                 <DropdownMenuItem onClick={() => deleteDailyTask(row.original._id).then(() => {
                   toast.success(`${row.original.name} task deleted successfully`)
                   queryClient.invalidateQueries({ queryKey: ['allDailyTasks'] })
-                }).catch((err) => {
-                  toast.error("Failed to delete task")
+                }).catch(() => {
+                  toast.error("Failed to duplicate task")
                 })}>
                   <TooltipTrigger>Delete daily task</TooltipTrigger>
                 </DropdownMenuItem>
@@ -250,7 +250,7 @@ export default function TableComponent() {
     getPaginationRowModel: getPaginationRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
-    globalFilterFn: (row, columnId, filterValue) => {
+    globalFilterFn: (row, _columnId, filterValue) => {
       const searchValue = String(filterValue).toLowerCase().trim()
       if (!searchValue) return true
       const searchableValues = Object.values(row.original).map(v => String(v).toLowerCase()).join(' ')
@@ -476,7 +476,7 @@ export default function TableComponent() {
                   )
                 })
               ) : (
-                <TableRow className="w-full flex flex-col items-center h-[60vh]">
+                <TableRow className="w-full flex flex-col items-center h-[48dvh]">
                   <TableCell
                     colSpan={visibleColumns.length}
                     className="p-8 text-center w-full flex flex-col items-center gap-2 text-xl absolute left-[0%] top-[25%] -translate-50%"

@@ -7,10 +7,14 @@
   ],
   "scripts": {
     "build": "yarn workspace backend build && yarn workspace frontend build",
+    "test": "yarn workspace backend test && yarn workspace frontend test",
+    "coverage": "yarn workspace backend test:coverage && yarn workspace frontend test:coverage",
+    "test:e2e": "yarn workspace frontend cypress:run",
     "dev": "concurrently \"yarn workspace frontend dev\" \"yarn workspace backend dev\""
   },
   "devDependencies": {
     "concurrently": "^8.2.1"
   },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e",
+  "dependencies": {}
 }

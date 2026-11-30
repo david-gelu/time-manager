@@ -23,25 +23,37 @@ const {
 }))
 
 vi.mock('../models', () => ({
-  DailyTasksModel: {
-    find: mockFind,
-    findOne: mockFindOne,
-    findByIdAndUpdate: mockFindByIdAndUpdate,
-    findOneAndUpdate: mockFindOneAndUpdate,
-    create: mockCreate,
-    deleteOne: mockDeleteOne,
-    countDocuments: mockCountDocuments,
-    aggregate: mockAggregate,
-    save: mockSave,
-    lean: vi.fn().mockReturnThis(),
-    sort: vi.fn().mockReturnThis(),
-    exec: vi.fn(),
-  },
+  DailyTasksModel: Object.assign(
+    class {
+      constructor(data: Record<string, unknown>) {
+        Object.assign(this, data)
+      }
+      save() {
+        return mockSave()
+      }
+    },
+    {
+      find: mockFind,
+      findOne: mockFindOne,
+      findByIdAndUpdate: mockFindByIdAndUpdate,
+      findOneAndUpdate: mockFindOneAndUpdate,
+      create: mockCreate,
+      deleteOne: mockDeleteOne,
+      countDocuments: mockCountDocuments,
+      aggregate: mockAggregate,
+      save: mockSave,
+      lean: vi.fn().mockReturnThis(),
+      sort: vi.fn().mockReturnThis(),
+      exec: vi.fn(),
+    }
+  ),
 }))
 
 vi.mock('../middleware/authMiddleware', () => ({
   authMiddleware: (req: any, _res: any, next: any) => {
-    req.user = { uid: 'test-user-123', email: 'test@example.com' }
+    if (!Object.prototype.hasOwnProperty.call(req, 'user')) {
+      req.user = { uid: 'test-user-123', email: 'test@example.com' }
+    }
     next()
   },
   AuthRequest: {} as any,
@@ -51,6 +63,8 @@ import { Status } from '../models/table-model'
 import dailyTasksRouter from '../routes/dailyTasks'
 import subTasksRouter from '../routes/subTasks'
 import statsRouter from '../routes/stats'
+import request from 'supertest'
+import app from '../serverless'
 
 function mockResponse() {
   const res: any = {}
@@ -175,6 +189,172 @@ describe('DailyTasks API Routes', () => {
       expect(res.status).toHaveBeenCalledWith(201)
     })
   })
+
+  describe('DailyTasks route edge cases', () => {
+    beforeEach(() => vi.clearAllMocks())
+
+    it('creates a root task and returns validation errors from persistence', async () => {
+      const task = { name: 'Root task' }
+      mockSave.mockResolvedValueOnce(task)
+      const success = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/', { body: task }, success)
+      expect(success.status).toHaveBeenCalledWith(201)
+      expect(success.json).toHaveBeenCalledWith(task)
+
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      mockSave.mockRejectedValueOnce(new Error('invalid task'))
+      const failure = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/', { body: task }, failure)
+      expect(failure.status).toHaveBeenCalledWith(400)
+      expect(failure.json).toHaveBeenCalledWith({
+        error: 'Failed to create DailyTask',
+        details: 'invalid task',
+      })
+      errorSpy.mockRestore()
+    })
+
+    it('lists tasks with and without search and reports query failures', async () => {
+      const exec = vi.fn().mockResolvedValue([{ name: 'Task' }])
+      const lean = vi.fn().mockReturnValue({ exec })
+      const sort = vi.fn().mockReturnValue({ lean })
+      mockFind.mockReturnValue({ sort })
+
+      const listed = mockResponse()
+      await callRoute(dailyTasksRouter, 'get', '/', {
+        user: { uid: 'user-1' }, query: { search: 'plan' },
+      }, listed)
+      expect(mockFind).toHaveBeenCalledWith({
+        userId: 'user-1',
+        $or: [{ name: { $regex: 'plan', $options: 'i' } }],
+      })
+      expect(listed.json).toHaveBeenCalledWith([{ name: 'Task' }])
+
+      const unauthorized = mockResponse()
+      await callRoute(dailyTasksRouter, 'get', '/', { user: null, query: {} }, unauthorized)
+      expect(unauthorized.status).toHaveBeenCalledWith(401)
+
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      mockFind.mockReturnValue({ sort: vi.fn().mockReturnValue({ lean: vi.fn().mockReturnValue({
+        exec: vi.fn().mockRejectedValue(new Error('database')),
+      }) }) })
+      const failed = mockResponse()
+      await callRoute(dailyTasksRouter, 'get', '/', { user: { uid: 'user-1' }, query: {} }, failed)
+      expect(failed.status).toHaveBeenCalledWith(500)
+      errorSpy.mockRestore()
+    })
+
+    it('validates creation, edits, and deletes before database operations', async () => {
+      const invalidDate = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/add-task', {
+        user: { uid: 'user-1' }, body: { name: 'Bad', date: 'not-a-date' },
+      }, invalidDate)
+      expect(invalidDate.status).toHaveBeenCalledWith(500)
+
+      const noUserEdit = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/edit-task', {
+        user: null, body: {},
+      }, noUserEdit)
+      expect(noUserEdit.status).toHaveBeenCalledWith(401)
+
+      const missingEdit = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/edit-task', {
+        user: { uid: 'user-1' }, body: {},
+      }, missingEdit)
+      expect(missingEdit.status).toHaveBeenCalledWith(400)
+
+      const missingDelete = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/delete-task', {
+        user: { uid: 'user-1' }, body: {},
+      }, missingDelete)
+      expect(missingDelete.status).toHaveBeenCalledWith(400)
+
+      const notFoundDelete = mockResponse()
+      mockDeleteOne.mockResolvedValueOnce(null)
+      await callRoute(dailyTasksRouter, 'post', '/delete-task', {
+        user: { uid: 'user-1' }, body: { taskId: 'missing' },
+      }, notFoundDelete)
+      expect(notFoundDelete.status).toHaveBeenCalledWith(404)
+    })
+
+    it('validates subtasks, prevents duplicates, and updates parent status', async () => {
+      const missing = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/add-sub-task', {
+        user: { uid: 'user-1' }, body: {},
+      }, missing)
+      expect(missing.status).toHaveBeenCalledWith(400)
+
+      const existingSubtask = {
+        task_name: 'Existing',
+        start_date: '2024-07-17',
+        toObject() { return { ...this } },
+        _id: { toString: () => 'sub-1' },
+        status: Status.NEW,
+      }
+      mockFindOne.mockResolvedValueOnce({ tasks: [existingSubtask] })
+      const duplicate = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/add-sub-task', {
+        user: { uid: 'user-1' },
+        body: { parentTaskId: 'parent-1', taskData: { task_name: 'Existing', start_date: '2024-07-17' } },
+      }, duplicate)
+      expect(duplicate.status).toHaveBeenCalledWith(400)
+
+      const parent = {
+        tasks: [existingSubtask],
+        status: Status.NEW,
+        save: mockSave,
+      }
+      mockFindOne.mockResolvedValueOnce(parent)
+      mockSave.mockResolvedValueOnce(parent)
+      const updated = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/edit-sub-task', {
+        user: { uid: 'user-1' },
+        body: { subTaskId: 'sub-1', taskData: { status: Status.COMPLETED } },
+      }, updated)
+      expect(updated.status).toHaveBeenCalledWith(200)
+      expect(parent.status).toBe(Status.COMPLETED)
+    })
+
+    it('handles missing subtasks and removes an existing subtask', async () => {
+      const missing = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/edit-sub-task', {
+        user: { uid: 'user-1' }, body: {},
+      }, missing)
+      expect(missing.status).toHaveBeenCalledWith(400)
+
+      mockFindOne.mockResolvedValueOnce(null)
+      const absent = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/delete-sub-task', {
+        user: { uid: 'user-1' }, body: { subTaskId: 'sub-1' },
+      }, absent)
+      expect(absent.status).toHaveBeenCalledWith(404)
+
+      const subtask = { _id: { toString: () => 'sub-1' }, status: Status.NEW }
+      const parent = { tasks: [subtask], status: Status.NEW, save: mockSave }
+      mockFindOne.mockResolvedValueOnce(parent)
+      mockSave.mockResolvedValueOnce(parent)
+      const deleted = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/delete-sub-task', {
+        user: { uid: 'user-1' }, body: { subTaskId: 'sub-1' },
+      }, deleted)
+      expect(deleted.status).toHaveBeenCalledWith(200)
+      expect(parent.tasks).toEqual([])
+    })
+
+    it('requires an original task before duplication', async () => {
+      const missing = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/duplicate-task', {
+        user: { uid: 'user-1' }, body: {},
+      }, missing)
+      expect(missing.status).toHaveBeenCalledWith(400)
+
+      mockFindOne.mockResolvedValueOnce(null)
+      const notFound = mockResponse()
+      await callRoute(dailyTasksRouter, 'post', '/duplicate-task', {
+        user: { uid: 'user-1' }, body: { taskData: { _id: 'missing' } },
+      }, notFound)
+      expect(notFound.status).toHaveBeenCalledWith(404)
+    })
+  })
 })
 
 describe('SubTasks API Routes', () => {
@@ -287,6 +467,111 @@ describe('Stats API Routes', () => {
 
         await callRoute(statsRouter, 'get', r.path, req, res)
         expect(res.json).toHaveBeenCalled()
+      })
+    })
+
+    describe('Statistics and subtask error handling', () => {
+      beforeEach(() => vi.clearAllMocks())
+
+      it('handles unauthorized and failed statistics requests for all statuses', async () => {
+        const statsPaths = [
+          '/count-daily-status-new',
+          '/count-daily-status-in-progress',
+          '/count-daily-status-completed',
+          '/count-subtasks-status-new',
+          '/count-subtasks-status-in-progress',
+          '/count-subtasks-status-completed',
+        ]
+
+        for (const path of statsPaths) {
+          const unauthorized = mockResponse()
+          await callRoute(statsRouter, 'get', path, { user: null, query: {} }, unauthorized)
+          expect(unauthorized.status).toHaveBeenCalledWith(401)
+
+          const failure = mockResponse()
+          if (path.includes('subtasks')) {
+            mockAggregate.mockRejectedValueOnce(new Error('aggregate failed'))
+          } else {
+            mockCountDocuments.mockRejectedValueOnce(new Error('count failed'))
+          }
+          await callRoute(statsRouter, 'get', path, {
+            user: { uid: 'user-1' }, query: {},
+          }, failure)
+          expect(failure.status).toHaveBeenCalledWith(500)
+        }
+      })
+
+      it('covers subtask query failures, empty results, and checklist completion', async () => {
+        const statusPaths = [
+          '/all-status-new',
+          '/all-status-in-progress',
+          '/all-status-completed',
+        ]
+
+        for (const path of statusPaths) {
+          const unauthorized = mockResponse()
+          await callRoute(subTasksRouter, 'get', path, {
+            user: null, query: {},
+          }, unauthorized)
+          expect(unauthorized.status).toHaveBeenCalledWith(401)
+
+          const failure = mockResponse()
+          mockAggregate.mockRejectedValueOnce(new Error('aggregate failed'))
+          await callRoute(subTasksRouter, 'get', path, {
+            user: { uid: 'user-1' }, query: {},
+          }, failure)
+          expect(failure.status).toHaveBeenCalledWith(500)
+        }
+
+        const noSubtask = mockResponse()
+        mockFindOne.mockResolvedValueOnce(null)
+        await callRoute(subTasksRouter, 'get', '/:taskId', {
+          user: { uid: 'user-1' }, params: { taskId: 'missing' },
+        }, noSubtask)
+        expect(noSubtask.json).toHaveBeenCalledWith({})
+
+        const invalidChecklist = mockResponse()
+        mockFindOneAndUpdate.mockResolvedValueOnce(null)
+        await callRoute(subTasksRouter, 'put', '/edit-task/:taskId', {
+          user: { uid: 'user-1' },
+          params: { taskId: 'sub-1' },
+          body: { taskData: { checklist: [{ checked: true }, { checked: true }] } },
+        }, invalidChecklist)
+        expect(invalidChecklist.status).toHaveBeenCalledWith(404)
+      })
+    })
+
+    describe('Mounted API routes', () => {
+      beforeEach(() => { vi.clearAllMocks() })
+
+      it('mounts daily tasks under /api/daily-tasks', async () => {
+        const exec = vi.fn().mockResolvedValue([])
+        const lean = vi.fn().mockReturnValue({ exec })
+        const sort = vi.fn().mockReturnValue({ lean })
+        mockFind.mockReturnValue({ sort })
+
+        const res = await request(app).get('/api/daily-tasks')
+
+        expect(res.status).toBe(200)
+        expect(res.body).toEqual([])
+      })
+
+      it('mounts subtasks under /api/sub-tasks', async () => {
+        mockAggregate.mockResolvedValue([])
+
+        const res = await request(app).get('/api/sub-tasks/all-status-new')
+
+        expect(res.status).toBe(200)
+        expect(res.body).toEqual([])
+      })
+
+      it('mounts dashboard statistics under /api/stats', async () => {
+        mockCountDocuments.mockResolvedValue(3)
+
+        const res = await request(app).get('/api/stats/count-daily-status-new')
+
+        expect(res.status).toBe(200)
+        expect(res.body).toBe(3)
       })
     })
   }

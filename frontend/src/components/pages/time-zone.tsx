@@ -354,14 +354,14 @@ export default function TimeConverter() {
   );
 
   return (
-    <div className="max-h-[90dvh] overflow-y-auto w-full p-2 flex items-start justify-center gap-3">
+    <div className="max-h-[79dvh] overflow-y-auto w-full p-2 flex items-start justify-center gap-3">
       <div className="w-full flex flex-col gap-6">
-        <div className="text-center">
+        {/* <div className="text-center">
           <h1 className="text-2xl font-bold flex items-center justify-center gap-2">
             <Globe className="w-8 h-8" />
             Time Zone Converter
           </h1>
-        </div>
+        </div> */}
 
 
         <Card className="shadow-xl">

@@ -15,6 +15,7 @@ import CalendarPage from '@/components/pages/calendar-page'
 import LandingPage from '@/components/pages/landing-page'
 import DashBoard from '@/components/pages/dashboard'
 import TimeConverter from '@/components/pages/time-zone'
+import WorkHoursPage from '@/components/pages/work-days'
 
 const queryClient = new QueryClient()
 
@@ -58,6 +59,10 @@ export const router = createBrowserRouter([
       {
         path: 'kanban',
         element: <ProtectedRoute><KanbanBoard /></ProtectedRoute>
+      },
+      {
+        path: 'work-days',
+        element: <ProtectedRoute><WorkHoursPage /></ProtectedRoute>
       },
       {
         path: 'profile',

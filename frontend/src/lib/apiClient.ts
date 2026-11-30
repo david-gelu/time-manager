@@ -2,7 +2,7 @@ import { auth } from '@/lib/firebase' // adjust path
 
 const API_BASE = import.meta.env.VITE_API_URL ?? ''
 
-async function apiFetch(path: string, opts: RequestInit = {}) {
+async function apiFetch<T = any>(path: string, opts: RequestInit = {}): Promise<T> {
   const token = await auth.currentUser?.getIdToken().catch(() => null)
   const res = await fetch(`${API_BASE}/api${path}`, {
     ...opts,
@@ -22,7 +22,7 @@ async function apiFetch(path: string, opts: RequestInit = {}) {
     const msg = json?.error || json?.message || `API error ${res.status}`
     throw new Error(msg)
   }
-  return json
+  return json as T
 }
 
 export default apiFetch

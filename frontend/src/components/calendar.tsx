@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Calendar as PrimereactCalendar } from "primereact/calendar";
 import { Button } from "./ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogDescription } from "./ui/dialog";
@@ -40,6 +40,10 @@ export default function Calendar({
   const [open, setOpen] = useState(false);
   const [tempValue, setTempValue] = useState<CalendarValue>(value);
 
+  useEffect(() => {
+    setTempValue(value);
+  }, [value]);
+
   const isDate = (value: unknown): value is Date => {
     return value instanceof Date;
   }
@@ -80,7 +84,7 @@ export default function Calendar({
       if (!val) setTempValue(value);
     }}>
       <DialogTrigger asChild>
-        <Button variant="outline">{formatDateLabel(value, selectionMode)}</Button>
+        <Button variant="outline">{formatDateLabel(value, selectionMode, showTime)}</Button>
       </DialogTrigger>
       <DialogContent className="z-[99999] w-full max-w-full gap-1">
         <DialogHeader>
@@ -122,16 +126,16 @@ export default function Calendar({
           }}
           ptOptions={{ mergeSections: true, mergeProps: true }}
         />
-        <div className="text-muted-foreground">
-          <strong>Selected:</strong> {formatDateLabel(tempValue, selectionMode)}
+        <div className="text-primary flex gap-2">
+          <strong>Date selected:</strong> {formatDateLabel(tempValue, selectionMode)}
+          {showTime && selectionMode === "single" && tempValue instanceof Date && (
+            <div>
+              |  <strong>Time selected:</strong> {format(tempValue, "HH:mm:ss")}
+            </div>
+          )}
         </div>
-        {showTime && selectionMode === "single" && tempValue instanceof Date && (
-          <div className="text-muted-foreground">
-            <strong>Time selected:</strong> {format(tempValue, "HH:mm:ss")}
-          </div>
-        )}
         {showTime && selectionMode === "range" && Array.isArray(tempValue) && (
-          <div className="text-muted-foreground flex gap-2">
+          <div className="text-primary flex gap-2">
             <strong>Start time:</strong> {tempValue[0] instanceof Date ? format(tempValue[0], "HH:mm:ss") : "..."}
             <strong>End time:</strong> {tempValue[1] instanceof Date ? format(tempValue[1], "HH:mm:ss") : "..."}
           </div>

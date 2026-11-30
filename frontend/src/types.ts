@@ -36,3 +36,33 @@ export interface DailyTasks {
 }
 
 export type DailyTasksRow = DailyTasks & { id: string }
+
+export interface WorkSession {
+  _id: string
+  startDate: string
+  endDate: string
+}
+
+export interface WorkSettings {
+  year: number
+  workingDaysOverride: number | null
+}
+
+export interface PublicHoliday {
+  date: string // YYYY-MM-DD
+  name: string
+}
+
+export interface OpenHolidayName {
+  language: string
+  text: string
+}
+
+export interface OpenHoliday {
+  id: string
+  startDate: string // "YYYY-MM-DD"
+  endDate: string // "YYYY-MM-DD", egal cu startDate pentru sărbătorile de o zi
+  type: string // "Public", "Bank", "School" etc.
+  name: OpenHolidayName[]
+  nationwide?: boolean
+}

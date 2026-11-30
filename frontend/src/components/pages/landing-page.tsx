@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Calendar, CheckSquare, Gauge, Globe, KanbanSquare, User } from "lucide-react"
+import { Calendar, CalendarClock, CheckSquare, Gauge, Globe, KanbanSquare, User } from "lucide-react"
 
 export default function LandingPage() {
   const features = [
@@ -17,6 +17,11 @@ export default function LandingPage() {
       icon: <KanbanSquare className="w-6 h-6" />,
       title: "Kanban Board",
       description: "Visual task management with drag-and-drop functionality. Organize tasks by status (New, In Progress, Completed)."
+    },
+    {
+      icon: <CalendarClock className="w-6 h-6" />,
+      title: "Work Days",
+      description: "Record work sessions and review hours, working days, public holidays, and quarterly statistics. Set a custom working-day total for the year."
     },
     {
       icon: <Calendar className="w-6 h-6" />,
@@ -39,16 +44,18 @@ export default function LandingPage() {
     "Task Creation and Management",
     "Subtasks with Checklists",
     "Automatic Status Updates",
+    "Progress Tracking",
+    "Work Session and Quarterly Tracking",
+    "Yearly Working-Day and Public Holiday Statistics",
     "Search Functionality",
     // "Drag and Drop Task Organization",
     "Weekly Calendar Planning",
     "Compare time across multiple countries simultaneously.",
-    "Progress Tracking",
     "User Authentication"
   ]
 
   return (
-    <div className="container mx-auto p-6 space-y-6 max-h-[90dvh] overflow-y-auto">
+    <div className="container mx-auto p-6 space-y-6 max-h-[80dvh] overflow-y-auto">
       <Card className="mb-6">
         <CardHeader>
           <CardTitle className="text-2xl">Welcome to Time Manager</CardTitle>
@@ -105,11 +112,15 @@ export default function LandingPage() {
             <p className="text-muted-foreground">Use the Kanban board to visualize your workflow and move tasks between different states.</p>
           </div>
           <div>
-            <h3 className="font-semibold mb-2">4. Plan with Calendar</h3>
+            <h3 className="font-semibold mb-2">4. Track Work Days</h3>
+            <p className="text-muted-foreground">Record your work sessions to see your hours and working days by quarter, along with yearly public holiday statistics.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold mb-2">5. Plan with Calendar</h3>
             <p className="text-muted-foreground">Use the calendar view to plan your tasks and see your schedule by week.</p>
           </div>
           <div>
-            <h3 className="font-semibold mb-2">5. Multi-Country Comparison</h3>
+            <h3 className="font-semibold mb-2">6. Multi-Country Comparison</h3>
             <p className="text-muted-foreground">  Compare time across multiple countries simultaneously. Add or remove timezones instantly to find the perfect meeting time.</p>
           </div>
         </CardContent>

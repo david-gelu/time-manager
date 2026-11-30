@@ -8,10 +8,23 @@ describe('Landing Page', () => {
   })
 
   it('should display all feature cards', () => {
-    const features = ['Dashboard', 'Daily Tasks', 'Kanban Board', 'Calendar View', 'Global Time Zone Converter', 'Profile Management']
+    const features = [
+      'Dashboard',
+      'Daily Tasks',
+      'Kanban Board',
+      'Calendar View',
+      'Work Days',
+      'Global Time Zone Converter',
+      'Profile Management',
+    ]
     features.forEach(feature => {
       cy.contains(feature).should('be.visible')
     })
+  })
+
+  it('should describe work-session and yearly tracking', () => {
+    cy.contains('Work Session and Quarterly Tracking').should('be.visible')
+    cy.contains('Track Work Days').should('be.visible')
   })
 
   it('should display key features section', () => {
@@ -31,5 +44,22 @@ describe('Landing Page', () => {
 
   it('should show login button when not authenticated', () => {
     cy.contains('Login').should('be.visible')
+  })
+
+  it('should switch themes from the shared mode toggle', () => {
+    cy.contains('button', 'Toggle theme').click()
+    cy.contains('[role="menuitem"]', 'Light').click()
+    cy.get('html').should('have.class', 'light')
+
+    cy.contains('button', 'Toggle theme').click()
+    cy.contains('[role="menuitem"]', 'Dark').click()
+    cy.get('html').should('have.class', 'dark')
+  })
+
+  it('should expose account navigation from the sidebar user menu', () => {
+    cy.get('[data-sidebar="footer"] button').click()
+    cy.get('[role="menu"]').should('be.visible')
+    cy.contains('[role="menuitem"]', 'Login').click()
+    cy.location('pathname').should('eq', '/auth/login')
   })
 })

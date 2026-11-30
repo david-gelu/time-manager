@@ -13,7 +13,9 @@ export function Login() {
   const { signIn, signInWithGoogle, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = location.state?.from?.pathname || "/"
+  const from = typeof location.state?.from === "string"
+    ? location.state.from
+    : location.state?.from?.pathname || "/"
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -21,10 +23,10 @@ export function Login() {
 
     try {
       await signIn(email, password)
-      toast.success("Autentificare reușită!")
+      toast.success("Authentication successful!")
       navigate(from)
     } catch (err: any) {
-      toast.error(err.message || "Autentificare eșuată")
+      toast.error(err.message || "Authentication failed")
     } finally {
       setIsLoading(false)
     }
@@ -34,7 +36,7 @@ export function Login() {
     setIsLoading(true)
     try {
       await signInWithGoogle()
-      toast.success("Autentificare cu Google reușită!")
+      toast.success("Google login successful!")
       navigate(from)
     } catch (err: any) {
       if (err.message) {
@@ -54,7 +56,7 @@ export function Login() {
     <div className="w-full h-screen flex items-center justify-center">
       <div className="w-full max-w-md flex flex-col gap-8 p-8">
         <div className="text-center">
-          <h2 className="text-2xl font-bold">Conectează-te</h2>
+          <h2 className="text-2xl font-bold">Login</h2>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">

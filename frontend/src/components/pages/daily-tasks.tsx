@@ -35,7 +35,7 @@ import ResizableSubTasksTable from "../resizable-sub-tasks-table";
 
 export default function DailyTasks() {
   const queryClient = useQueryClient();
-  const { data: tasks = [], isLoading, error } = useAllDailyTasks();
+  const { data: tasks = [], isLoading, isFetching, error } = useAllDailyTasks();
 
   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(
     startOfWeek(new Date(), { weekStartsOn: 1 })
@@ -222,7 +222,7 @@ export default function DailyTasks() {
                     Loading tasks...
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-7 gap-2 overflow-y-auto max-h-[60vh]">
+                  <div className="grid grid-cols-1 md:grid-cols-7 gap-2 overflow-y-auto max-h-[48dvh]">
                     {weekDays.map((day, index) => {
                       const dayTasks = getTasksForDate(day);
                       const isSelected = isSameDay(day, selectedDate);

@@ -3,7 +3,7 @@ import { DailyTasksModel } from "../models"
 import { authMiddleware, AuthRequest } from "../middleware/authMiddleware"
 import { format, parseISO } from "date-fns"
 import { Status } from "../models/table-model"
-import { dateFormat, recalcDailyTaskStatus, replaceDateKeepTime } from "../utils"
+import { dateFormat, recalcDailyTaskStatus } from "../utils"
 
 const router = Router()
 

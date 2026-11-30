@@ -191,10 +191,11 @@ body {
 }
 
 .p-datepicker .p-datepicker-header {
+  margin-bottom: 2rem;
   :is(.p-datepicker-title) {
-    line-height: 0;
+    line-height: 1.5;
     :is(.p-datepicker-prev, .p-datepicker-next) {
-      height: unset;
+      height: 1rem;
     }
   }
 }
@@ -213,9 +214,15 @@ body {
   width: fit-content;
   height: 70%;
 }
+
 .p-datepicker table td.p-datepicker-today > span {
   background: var(--primary);
   color: var(--primary-foreground);
+}
+
+.p-datepicker-calendar td > .p-highlight {
+  background: var(--foreground) !important;
+  color: var(--background);
 }
 
 .p-datepicker table td {

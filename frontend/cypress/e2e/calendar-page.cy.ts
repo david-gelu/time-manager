@@ -35,4 +35,35 @@ describe('Calendar Page', () => {
   it('should display the search/date description', () => {
     cy.contains('Search for a date to see what week of the year it is').should('be.visible')
   })
+
+  it('should navigate months and return to the current month', () => {
+    const now = new Date()
+    const expectedMonth = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      year: 'numeric',
+    }).format(now)
+    const previousMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+    const previousLabel = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      year: 'numeric',
+    }).format(previousMonth)
+
+    cy.get('[aria-label="Previous month"]').click()
+    cy.contains(previousLabel).should('be.visible')
+    cy.get('[aria-label="Next month"]').click()
+    cy.contains(expectedMonth).should('be.visible')
+    cy.get('[aria-label="Previous month"]').click()
+    cy.get('[aria-label="Go to today"]').click()
+    cy.contains(expectedMonth).should('be.visible')
+  })
+
+  it('opens the shared calendar picker and cancels without changing the selected date', () => {
+    cy.contains('button', /^\d{2}\.\d{2}\.\d{4}$/).click()
+    cy.get('[role="dialog"]').within(() => {
+      cy.contains('Calendar').should('be.visible')
+      cy.contains('Save Date').should('be.visible')
+      cy.contains('button', 'Cancel').click()
+    })
+    cy.get('[role="dialog"]').should('not.exist')
+  })
 })

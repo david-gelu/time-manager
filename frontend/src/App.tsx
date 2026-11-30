@@ -24,7 +24,7 @@ import {
 } from "./components/ui/breadcrumb"
 
 // import Calendar, { type CalendarValue } from "./components/calendar"
-import { Kanban, Logs, Gauge, CalendarSearch, House, Globe, RefreshCw } from "lucide-react"
+import { Kanban, Logs, Gauge, CalendarSearch, House, Globe, RefreshCw, CalendarDays } from "lucide-react"
 import { Outlet, Link, useLocation, useNavigate } from "react-router"
 import { useEffect, useState } from "react"
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -56,6 +56,12 @@ export default function App() {
       title: "Kanban Bord",
       url: "/kanban",
       icon: Kanban,
+      children: []
+    },
+    {
+      title: "Work Days",
+      url: "/work-days",
+      icon: CalendarDays,
       children: []
     },
     {
