@@ -73,3 +73,18 @@ export function signInAtProtectedRoute(path: string) {
   cy.contains('Authentication successful!').should('be.visible')
   cy.location('pathname').should('eq', path)
 }
+
+export function signOutTestUser() {
+  cy.get('body').then(($body) => {
+    const accountButton = $body.find('button').filter((_, button) =>
+      button.textContent?.includes('Cypress User')
+    ).first()
+
+    if (accountButton.length) {
+      const forceClick = $body.css('pointer-events') === 'none'
+      cy.wrap(accountButton).click({ force: forceClick })
+      cy.get('[role="menu"]').contains('button', 'Logout').click({ force: forceClick })
+      cy.location('pathname').should('eq', '/auth/login')
+    }
+  })
+}

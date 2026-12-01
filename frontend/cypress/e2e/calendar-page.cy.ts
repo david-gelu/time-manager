@@ -66,4 +66,22 @@ describe('Calendar Page', () => {
     })
     cy.get('[role="dialog"]').should('not.exist')
   })
+
+  it('updates the selected date and week when a day is chosen', () => {
+    const now = new Date()
+    const target = new Date(now.getFullYear(), now.getMonth(), 15)
+    const month = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(target)
+
+    cy.contains('button', /^15$/).last().click()
+    cy.contains(`Selected date: 15 ${month} ${target.getFullYear()}`).should('be.visible')
+    cy.contains(`Week ${getIsoWeek(target)} of ${target.getFullYear()}`).should('be.visible')
+  })
 })
+
+function getIsoWeek(date: Date) {
+  const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+  const dayNumber = day.getUTCDay() || 7
+  day.setUTCDate(day.getUTCDate() + 4 - dayNumber)
+  const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1))
+  return Math.ceil(((day.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)
+}

@@ -37,4 +37,27 @@ describe('Time Zone Converter Page', () => {
   it('should display UTC offset for time zones', () => {
     cy.contains('UTC').should('exist')
   })
+
+  it('converts an entered time after changing the source country', () => {
+    cy.get('[role="combobox"]').first().click()
+    cy.get('input[placeholder="Search country..."]').type('Japonia')
+    cy.contains('[role="option"]', 'Japonia').click()
+    cy.get('input[placeholder="HH"]').first().type('{selectall}10').blur()
+    cy.get('input[placeholder="MM"]').first().type('{selectall}25').blur()
+
+    cy.get('input[placeholder="HH"]').should('have.value', '10')
+    cy.get('input[placeholder="MM"]').should('have.value', '25')
+    cy.contains('p', 'Asia/Tokyo').should('be.visible')
+    cy.contains('p', '🇯🇵 Japonia').should('be.visible')
+  })
+
+  it('adds and removes a timezone card', () => {
+    cy.get('[role="combobox"]').eq(1).click()
+    cy.get('input[placeholder="Search time zone..."]').type('India')
+    cy.contains('[role="option"]', 'India').click()
+    cy.contains('p', 'Asia/Kolkata').should('be.visible')
+
+    cy.contains('p', 'Asia/Kolkata').parent().find('button').click()
+    cy.contains('p', 'Asia/Kolkata').should('not.exist')
+  })
 })

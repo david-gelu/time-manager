@@ -1,10 +1,14 @@
-import { signInAtProtectedRoute, stubAuthenticatedApi } from '../support/auth'
+import { signInAtProtectedRoute, signOutTestUser, stubAuthenticatedApi } from '../support/auth'
 
 describe('Dashboard page', () => {
   beforeEach(() => {
     stubAuthenticatedApi()
     cy.intercept('GET', '**/api/stats/count-daily-status-new').as('dailyNewCount')
     signInAtProtectedRoute('/dashboard')
+  })
+
+  afterEach(() => {
+    signOutTestUser()
   })
 
   it('renders all daily and subtask chart sections and statistics', () => {

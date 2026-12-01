@@ -1,4 +1,4 @@
-import { signInAtProtectedRoute, stubAuthenticatedApi } from '../support/auth'
+import { signInAtProtectedRoute, signOutTestUser, stubAuthenticatedApi } from '../support/auth'
 
 const task = {
   _id: 'daily-task-1',
@@ -21,14 +21,21 @@ describe('Daily Tasks page and task components', () => {
     cy.wait('@dailyTasks')
   })
 
+  afterEach(() => {
+    signOutTestUser()
+  })
+
   it('filters the task table and exposes its column controls', () => {
     cy.contains('Plan launch').should('be.visible')
+    cy.intercept('GET', '**/api/daily-tasks?search=missing', {
+      statusCode: 200,
+      body: [],
+    }).as('searchTasks')
     cy.get('input[placeholder="Search tasks..."]').type('missing')
-    cy.wait('@dailyTasks').its('request.url').should('include', 'search=missing')
+    cy.wait('@searchTasks').its('request.url').should('include', 'search=missing')
     cy.contains('No results found.').should('be.visible')
 
     cy.get('input[placeholder="Search tasks..."]').clear()
-    cy.wait('@dailyTasks')
     cy.contains('Plan launch').should('be.visible')
     cy.contains('button', 'Columns').click()
     cy.contains('[role="menuitemcheckbox"]', 'description').click()
@@ -61,7 +68,7 @@ describe('Daily Tasks page and task components', () => {
     cy.contains('[role="menuitem"]', 'Add sub task').click()
     cy.get('[role="dialog"]').within(() => {
       cy.contains('Add Subtask for Plan launch').should('be.visible')
-      cy.get('input[placeholder="New task to do"]').type('Review copy')
+      cy.get('input[placeholder="New task to do"]').should('be.visible').click().type('Review copy')
       cy.get('textarea[placeholder="Details about the task"]').type('Check the launch announcement')
       cy.contains('button', '+ Add checklist item').click()
       cy.get('input[placeholder="Enter item description..."]').type('Proofread')
@@ -92,5 +99,6 @@ describe('Daily Tasks page and task components', () => {
       expect(body.taskData.name).to.equal('Plan launch v2')
       expect(body.taskData.description).to.equal('Updated release plan')
     })
+    cy.get('[role="dialog"]').should('not.exist')
   })
 })

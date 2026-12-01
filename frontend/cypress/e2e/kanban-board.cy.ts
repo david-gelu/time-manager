@@ -1,4 +1,4 @@
-import { signInAtProtectedRoute, stubAuthenticatedApi } from '../support/auth'
+import { signInAtProtectedRoute, signOutTestUser, stubAuthenticatedApi } from '../support/auth'
 
 const newSubtask = {
   _id: 'subtask-new',
@@ -13,6 +13,8 @@ const newSubtask = {
 describe('Kanban Board page', () => {
   beforeEach(() => {
     stubAuthenticatedApi()
+    cy.intercept('GET', '**/api/sub-tasks/subtask-new', { statusCode: 200, body: newSubtask })
+      .as('subtaskPreview')
     cy.intercept('GET', '**/api/sub-tasks/all-status-new*', { statusCode: 200, body: [newSubtask] })
       .as('newTasks')
     cy.intercept('GET', '**/api/sub-tasks/all-status-in-progress*', { statusCode: 200, body: [] })
@@ -23,6 +25,10 @@ describe('Kanban Board page', () => {
     cy.wait('@newTasks')
     cy.wait('@inProgressTasks')
     cy.wait('@completedTasks')
+  })
+
+  afterEach(() => {
+    signOutTestUser()
   })
 
   it('shows all status columns and their tasks', () => {

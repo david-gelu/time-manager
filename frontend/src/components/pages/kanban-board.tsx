@@ -26,6 +26,8 @@ const statuses = [
   { value: Status.COMPLETED, label: Status.COMPLETED },
 ];
 
+const formatTaskDate = (date: string, pattern: string) => format(new Date(date), pattern)
+
 export default function KanbanBoard() {
   const queryClient = useQueryClient();
   const [statusValue, setStatusValue] = useState<Record<string, string>>({});
@@ -118,12 +120,12 @@ export default function KanbanBoard() {
                   <Separator orientation="horizontal" />
                   <div className="flex justify-between">
                     <div className="flex flex-col text-xs">
-                      <span>Start: {format(task.start_date, 'dd-MM-yyyy')}</span>
-                      <span className="ml-[5ch]">{format(task.start_date, 'HH:mm')}</span>
+                      <span>Start: {formatTaskDate(task.start_date, 'dd-MM-yyyy')}</span>
+                      <span className="ml-[5ch]">{formatTaskDate(task.start_date, 'HH:mm')}</span>
                     </div>
                     <div className="flex flex-col text-xs">
-                      <span>End: {format(task.end_date, 'dd-MM-yyyy')}</span>
-                      <span className="ml-[4ch]">{format(task.end_date, 'HH:mm')}</span>
+                      <span>End: {formatTaskDate(task.end_date, 'dd-MM-yyyy')}</span>
+                      <span className="ml-[4ch]">{formatTaskDate(task.end_date, 'HH:mm')}</span>
                     </div>
                   </div>
                 </div>
@@ -187,12 +189,12 @@ export default function KanbanBoard() {
                   <Separator orientation="horizontal" />
                   <div className="flex justify-between">
                     <div className="flex flex-col text-xs">
-                      <span>Start: {format(task.start_date, 'dd-MM-yyyy')}</span>
-                      <span className="ml-[5ch]">{format(task.start_date, 'HH:mm')}</span>
+                      <span>Start: {formatTaskDate(task.start_date, 'dd-MM-yyyy')}</span>
+                      <span className="ml-[5ch]">{formatTaskDate(task.start_date, 'HH:mm')}</span>
                     </div>
                     <div className="flex flex-col text-xs">
-                      <span>End: {format(task.end_date, 'dd-MM-yyyy')}</span>
-                      <span className="ml-[4ch]">{format(task.end_date, 'HH:mm')}</span>
+                      <span>End: {formatTaskDate(task.end_date, 'dd-MM-yyyy')}</span>
+                      <span className="ml-[4ch]">{formatTaskDate(task.end_date, 'HH:mm')}</span>
                     </div>
                   </div>
                 </div>
@@ -256,12 +258,12 @@ export default function KanbanBoard() {
                   <Separator orientation="horizontal" />
                   <div className="flex justify-between">
                     <div className="flex flex-col text-xs">
-                      <span>Start: {format(task.start_date, 'dd-MM-yyyy')}</span>
-                      <span className="ml-[5ch]">{format(task.start_date, 'HH:mm')}</span>
+                      <span>Start: {formatTaskDate(task.start_date, 'dd-MM-yyyy')}</span>
+                      <span className="ml-[5ch]">{formatTaskDate(task.start_date, 'HH:mm')}</span>
                     </div>
                     <div className="flex flex-col text-xs">
-                      <span>End: {format(task.end_date, 'dd-MM-yyyy')}</span>
-                      <span className="ml-[4ch]">{format(task.end_date, 'HH:mm')}</span>
+                      <span>End: {formatTaskDate(task.end_date, 'dd-MM-yyyy')}</span>
+                      <span className="ml-[4ch]">{formatTaskDate(task.end_date, 'HH:mm')}</span>
                     </div>
                   </div>
                 </div>

@@ -222,7 +222,7 @@ body {
 
 .p-datepicker-calendar td > .p-highlight {
   background: var(--foreground) !important;
-  color: var(--background);
+  color: var(--background) !important;
 }
 
 .p-datepicker table td {
