@@ -627,7 +627,7 @@ export default function WorkHoursPage() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="space-y-3">
-                <div className="grid gap-2 grid-cols-6">
+                <div className="grid gap-2 sm:grid-cols-6">
                   {q.tiles.map(({ label, value, sub }) => (
                     <div key={label} className="rounded-lg border bg-background/70 p-2">
                       <div className="text-xs text-muted-foreground">{label}</div>
@@ -643,7 +643,7 @@ export default function WorkHoursPage() {
                   <ul className="space-y-2 max-h-[20dvh] overflow-y-auto">{q.sessions.map(renderSession)}</ul>
                 )}
 
-                <div className="grid grid-cols-6 gap-2 max-h-[20dvh] overflow-y-auto">
+                <div className="grid sm:grid-cols-6 gap-2 max-h-[20dvh] overflow-y-auto">
                   {q.weekTiles.map(({ label, value, sub, isCurrent }) => (
                     <div key={label} className="rounded-lg border bg-background/70 p-2">
                       <div className="text-xs text-muted-foreground">
